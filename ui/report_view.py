@@ -15,6 +15,12 @@ def render_report_view(deliverable: FinalDeliverable) -> None:
 
 
 def _render_launch_report(deliverable: FinalDeliverable) -> None:
+    if deliverable.used_fallback_template:
+        st.info(
+            "Template report (not AI-written): narrative generation used a deterministic "
+            "template while all pricing decisions and stress-test figures were computed by Python."
+        )
+
     if deliverable.single_unit_warning_callout:
         st.warning("Bundle-First Merchandising Alert")
         st.text(deliverable.single_unit_warning_callout)

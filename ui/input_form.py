@@ -107,6 +107,7 @@ def init_form_state(state: MutableMapping[str, Any]) -> None:
 def apply_preset_to_state(preset: PricingInput, state: MutableMapping[str, Any]) -> None:
     """Populate form session state from a ``PricingInput`` preset."""
     init_form_state(state)
+    state.pop("deliverable", None)
 
     state[_key("product_name")] = preset.product_name
     state[_key("category")] = preset.category

@@ -1,5 +1,6 @@
 """Streamlit entry point for the pricing analysis pipeline."""
 
+import logging
 import sys
 from pathlib import Path
 
@@ -15,6 +16,8 @@ from ui.decisions_cards import render_decisions_cards  # noqa: E402
 from ui.input_form import render_input_form  # noqa: E402
 from ui.report_view import render_report_view  # noqa: E402
 
+logger = logging.getLogger(__name__)
+
 
 def main() -> None:
     st.set_page_config(
@@ -27,12 +30,14 @@ def main() -> None:
 
     pricing_input = render_input_form()
     if pricing_input is not None:
+        st.session_state.pop("deliverable", None)
         with st.spinner("Running unit economics, market positioning, and stress-test adjudication..."):
             try:
                 st.session_state["deliverable"] = run_pricing_pipeline(pricing_input)
-            except PricingInferenceError:
+            except PricingInferenceError as error:
                 st.session_state.pop("deliverable", None)
-                st.error("Pricing analysis could not be completed. Try again in a moment.")
+                logger.exception("Pricing analysis failed (%s)", error.error_kind)
+                st.error(error.user_message)
                 return
 
     deliverable = st.session_state.get("deliverable")

@@ -351,6 +351,7 @@ class FinalDeliverable(BaseModel):
 
     # Explicit non-viable / recovery path when no profitable price works under current inputs
     no_viable_offer: Optional[NoViableOfferRecovery] = None
+    used_fallback_template: bool = Field(default=False)
 
     @model_validator(mode="after")
     def validate_viability_state(self) -> "FinalDeliverable":

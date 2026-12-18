@@ -1,6 +1,6 @@
 # Pipeline and integration ownership
 
-Use ordinary Python calls for the six sequential stages. Orchestrator already owns order and retry state. A graph framework would introduce a second state representation for a bounded loop. Keep the Streamlit UI, the existing structured-call adapter and the root Pydantic types. Coding-agent models in .codex/ are independent of application inference settings.
+Use ordinary Python calls for the six sequential stages. `backend/app/services/orchestrator.py` already owns order and retry state. A graph framework would introduce a second state representation for a bounded loop. The primary UI is the Next.js frontend (`frontend/`) connected to the FastAPI SSE backend (`backend/app/main.py`). The legacy Streamlit UI remains under `backend/ui/` for compatibility and test coverage. Coding-agent models in `.codex/` are independent of application inference settings.
 
 | Stage | Owner | Input → output |
 |---|---|---|
@@ -11,7 +11,7 @@ Use ordinary Python calls for the six sequential stages. Orchestrator already ow
 | Pricing judge | 3 | Economics, analysis, candidates and reports → JudgeDecision |
 | Report synthesizer | 3 | Approved offer, report and decision → masked FinalDeliverable. On exhausted unprofitable options the target is a recovery deliverable. |
 
-Person 1 owns form ingestion, defaults and deterministic financial arithmetic. Person 2 owns candidate and market validation at the agent boundary and the three decision cards. Person 3 owns orchestration, retries, report masking and application wiring. schemas.py in the repository root governs field names, units, cardinalities and enum values. Every percentage field uses percentage points as declared. The SRS describes objectives. The implementation research suggests methods, including an ambiguous two-pass loop; the checked-in orchestrator allows one initial attempt and two revisions.
+Person 1 owns form ingestion, defaults and deterministic financial arithmetic. Person 2 owns candidate and market validation at the agent boundary and the three decision cards. Person 3 owns orchestration, retries, report masking and application wiring. `backend/app/core/schemas.py` governs field names, units, cardinalities and enum values. Every percentage field uses percentage points as declared. The SRS describes objectives. The implementation research suggests methods, including an ambiguous two-pass loop; the checked-in orchestrator allows one initial attempt and two revisions.
 
 ## Integration decisions for the implementation milestone
 
@@ -32,12 +32,12 @@ Person 1 owns form ingestion, defaults and deterministic financial arithmetic. P
 
 Market positioning uses the direct listing sample and the operator's inputs. Offer framing
 selects among supported comparison styles, with financial copy rendered in Python.
-`checkout_policy.py` supplies installment eligibility to both the offer and report stages.
+`backend/app/core/checkout_policy.py` supplies installment eligibility to both the offer and report stages.
 The model writes a compact `ReportNarrativeDraft`, and Python assembles the public decisions
 and stress figures. A narrow text check rejects tested numerical discount claims above the
 approved ceiling. Other narrative claims require the model evaluation rubric.
 
-See [the live evaluation guide](../evals/README.md) for the synthetic dataset, bounded local
+See [the live evaluation guide](../backend/evals/README.md) for the synthetic dataset, bounded local
 runner and review criteria.
 
 ## Verification milestones

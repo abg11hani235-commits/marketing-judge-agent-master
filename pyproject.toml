@@ -1,15 +1,16 @@
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["."]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
 markers = ["live_llm: explicitly opted-in smoke test that contacts an LLM provider"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+extend-exclude = ["frontend"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F"]
 
 [tool.ruff.lint.per-file-ignores]
-# The UI inserts its repository root before importing local modules for direct script use.
-"ui/input_form.py" = ["E402"]
+# The Streamlit UI inserts the backend root before importing local modules for direct script use.
+"backend/ui/input_form.py" = ["E402"]

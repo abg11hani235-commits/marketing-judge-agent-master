@@ -24,7 +24,7 @@ from app.engines.unit_economics import compute_unit_economics
 from app.main import app
 from app.services.response_mapper import map_request_to_pricing_input
 from app.api.schemas import AnalyzeRequest
-from tests.confest import _make_market
+from tests.conftest import _make_market
 from tests.test_judge_masking import FORBIDDEN_INTERNAL_TOKENS
 
 client = TestClient(app)

@@ -19,7 +19,7 @@ from app.core.schemas import (
     PriceEndingStyle,
     ReportNarrativeDraft,
 )
-from tests.confest import _make_market
+from tests.conftest import _make_market
 from tests.test_judge_masking import FORBIDDEN_INTERNAL_TOKENS
 
 

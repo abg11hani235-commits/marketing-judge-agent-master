@@ -106,6 +106,7 @@ export const ar: Record<Keys, string> & Record<string, string> = {
   'preset.nile-roast.tag': 'منتج عالق في الفخ',
   'preset.lumina-serum.tag': 'بلا بيانات سابقة',
   'preset.aether-oven.tag': 'عالي السعر',
+  'preset.oasis-botanicals.tag': 'علامة إقليمية فاخرة',
   'currency.USD': 'دولار $',
   'currency.EGP': 'جنيه ج.م',
   'currency.SAR': 'ريال ر.س',

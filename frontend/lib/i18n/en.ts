@@ -104,6 +104,7 @@ export const en = {
   'preset.nile-roast.tag': 'Trapped SKU',
   'preset.lumina-serum.tag': 'Zero-Telemetry',
   'preset.aether-oven.tag': 'High-Ticket',
+  'preset.oasis-botanicals.tag': 'MENA Prestige',
   'currency.USD': 'USD $',
   'currency.EGP': 'EGP E£',
   'currency.SAR': 'SAR',

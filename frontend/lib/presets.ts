@@ -91,6 +91,33 @@ export const PRESETS: Preset[] = [
       ],
     },
   },
+  {
+    id: 'oasis-botanicals',
+    label: 'Oasis Botanicals Prickly Pear Oil',
+    tag: 'MENA Prestige',
+    input: {
+      name: 'Oasis Botanicals Prickly Pear Oil',
+      category: 'beauty-skincare',
+      purchaseFrequency: 'replenishable',
+      valueDriver: 'prestige',
+      landedCogs: 9.8,
+      shippingPerOrder: 5.5,
+      wholesaleBufferPct: 45,
+      promoBufferPct: 12,
+      returnRatePct: 5,
+      returnRateUnknown: false,
+      cac: 22,
+      cacUnknown: false,
+      usesPerUnit: 90,
+      useLabel: 'application',
+      competitors: [
+        { id: 'c1', name: 'Atlas Elixir Facial Oil', price: 38 },
+        { id: 'c2', name: 'Siwa Pure Botanicals', price: 46 },
+        { id: 'c3', name: 'Nour Skin Rituals', price: 54 },
+        { id: 'c4', name: 'Sahara Lumière Serum', price: 68 },
+      ],
+    },
+  },
 ]
 
 export const DISCOVERY_POOL: Record<string, { name: string; price: number }[]> = {

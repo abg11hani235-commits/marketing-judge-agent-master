@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
-export type Tone = 'neutral' | 'success' | 'warning' | 'danger' | 'dark'
+export type Tone = 'neutral' | 'ai' | 'success' | 'warning' | 'danger' | 'dark'
 
 const TONE_CLASSES: Record<Tone, string> = {
-  neutral: 'border-border bg-muted text-muted-foreground',
-  success: 'border-success/25 bg-success-soft text-success-strong',
-  warning: 'border-warning/30 bg-warning-soft text-warning-strong',
-  danger: 'border-danger/25 bg-danger-soft text-danger-strong',
-  dark: 'border-primary bg-primary text-primary-foreground',
+  neutral: 'border-hairline bg-mist text-slate-ink',
+  ai: 'border-ai/25 bg-ai-soft text-ai',
+  success: 'border-margin/25 bg-margin-soft text-margin-ink',
+  warning: 'border-risk/30 bg-risk-soft text-risk-ink',
+  danger: 'border-loss/25 bg-loss-soft text-loss',
+  dark: 'border-obsidian bg-obsidian text-white',
 }
 
 export function Pill({
@@ -23,7 +24,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full border px-2 text-[11px] font-medium whitespace-nowrap [&_svg]:size-3',
+        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full border px-2 text-[11px] font-semibold whitespace-nowrap [&_svg]:size-3',
         TONE_CLASSES[tone],
         className,
       )}
@@ -40,7 +41,7 @@ export function Panel({
 }: React.ComponentProps<'section'>) {
   return (
     <section
-      className={cn('rounded-xl border border-border bg-card text-card-foreground shadow-xs', className)}
+      className={cn('rounded-2xl border border-hairline bg-surface text-card-foreground shadow-elev', className)}
       {...props}
     >
       {children}
@@ -60,16 +61,16 @@ export function PanelHeader({
   icon?: ReactNode
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+    <div className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4">
       <div className="flex items-start gap-3">
         {icon && (
-          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted text-foreground [&_svg]:size-4">
+          <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-hairline bg-mist text-obsidian [&_svg]:size-4">
             {icon}
           </span>
         )}
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-sm font-semibold text-foreground text-balance">{title}</h2>
-          {description && <p className="text-xs leading-relaxed text-muted-foreground text-pretty">{description}</p>}
+          <h2 className="text-sm font-bold text-obsidian text-balance">{title}</h2>
+          {description && <p className="text-xs leading-relaxed text-slate-ink text-pretty">{description}</p>}
         </div>
       </div>
       {action}
@@ -89,7 +90,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-lg border border-border bg-muted p-1">
+    <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-lg border border-hairline bg-canvas p-1">
       {options.map((o) => {
         const active = o.value === value
         return (
@@ -100,8 +101,8 @@ export function Segmented<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              'h-7 rounded-md px-2 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-              active ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground',
+              'h-7 rounded-md px-2 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ai/40',
+              active ? 'bg-surface text-obsidian shadow-elev-sm' : 'text-slate-ink hover:text-obsidian',
             )}
           >
             {o.label}

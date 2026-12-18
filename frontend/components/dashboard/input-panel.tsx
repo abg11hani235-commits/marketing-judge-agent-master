@@ -24,10 +24,10 @@ function round2(n: number) {
 function SectionTitle({ step, title }: { step: number; title: string }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground tabular-nums">
+      <span className="num flex size-5 items-center justify-center rounded-md bg-obsidian text-[10px] font-bold text-white shadow-elev-sm">
         {step}
       </span>
-      <h3 className="text-xs font-semibold tracking-wide text-foreground uppercase">{title}</h3>
+      <h3 className="text-xs font-bold tracking-wide text-obsidian uppercase">{title}</h3>
     </div>
   )
 }
@@ -51,12 +51,12 @@ function NumberField({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id} className="text-xs text-muted-foreground">
+      <Label htmlFor={id} className="text-xs font-medium text-slate-ink">
         {label}
       </Label>
       <div className="relative">
         {prefix && (
-          <span className="pointer-events-none absolute top-1/2 start-2.5 -translate-y-1/2 text-xs text-muted-foreground">
+          <span className="pointer-events-none absolute top-1/2 start-2.5 -translate-y-1/2 text-xs font-medium text-slate-ink">
             {prefix.trim()}
           </span>
         )}
@@ -72,10 +72,10 @@ function NumberField({
             const n = Number.parseFloat(e.target.value)
             onChange(Number.isFinite(n) ? n : 0)
           }}
-          className={`h-8 bg-card tabular-nums ${prefix ? (prefix.trim().length > 1 ? 'ps-10' : 'ps-6') : ''} ${suffix ? 'pe-7' : ''}`}
+          className={`h-8 border-hairline bg-surface text-obsidian shadow-elev-sm tabular-nums ${prefix ? (prefix.trim().length > 1 ? 'ps-10' : 'ps-6') : ''} ${suffix ? 'pe-7' : ''}`}
         />
         {suffix && (
-          <span className="pointer-events-none absolute top-1/2 end-2.5 -translate-y-1/2 text-xs text-muted-foreground">
+          <span className="pointer-events-none absolute top-1/2 end-2.5 -translate-y-1/2 text-xs font-medium text-slate-ink">
             {suffix}
           </span>
         )}
@@ -98,13 +98,13 @@ function UnknownToggle({
   benchmarkText: string
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/50 px-3 py-2">
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface px-3 py-2.5 shadow-elev-sm">
       <div className="flex flex-col gap-1">
-        <Label htmlFor={id} className="text-xs font-medium text-foreground">
+        <Label htmlFor={id} className="text-xs font-semibold text-obsidian">
           {label}
         </Label>
         {checked && (
-          <Pill tone="success">
+          <Pill tone="ai">
             <Sparkles aria-hidden="true" />
             {benchmarkText}
           </Pill>
@@ -159,11 +159,17 @@ export function InputPanel({
 
   if (collapsed) {
     return (
-      <aside className="hidden shrink-0 border-e border-border bg-card lg:flex lg:w-14 lg:flex-col lg:items-center lg:gap-3 lg:py-4 print:hidden">
+      <aside className="hidden shrink-0 border-e border-hairline bg-mist lg:flex lg:w-14 lg:flex-col lg:items-center lg:gap-3 lg:py-4 print:hidden">
         <Button variant="ghost" size="icon" onClick={onToggleCollapsed} aria-label={t('inp.expand')}>
           <PanelLeftOpen aria-hidden="true" />
         </Button>
-        <Button size="icon" onClick={onRun} disabled={running} aria-label={t('inp.run')}>
+        <Button
+          size="icon"
+          onClick={onRun}
+          disabled={running}
+          aria-label={t('inp.run')}
+          className="bg-obsidian text-white hover:bg-obsidian-hover"
+        >
           {running ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Play aria-hidden="true" />}
         </Button>
       </aside>
@@ -171,18 +177,18 @@ export function InputPanel({
   }
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-b border-border bg-card lg:sticky lg:top-[61px] lg:h-[calc(100dvh-61px)] lg:w-[360px] lg:border-e lg:border-b-0 print:hidden">
-      <div className="flex items-center justify-between border-b border-border px-5 py-3">
+    <aside className="flex w-full shrink-0 flex-col border-b border-hairline bg-mist lg:sticky lg:top-[61px] lg:h-[calc(100dvh-61px)] lg:w-[368px] lg:border-e lg:border-b-0 print:hidden">
+      <div className="flex items-center justify-between border-b border-hairline bg-surface/80 px-5 py-3.5 backdrop-blur-xs">
         <div className="flex flex-col">
-          <h2 className="text-sm font-semibold text-foreground">{t('inp.title')}</h2>
-          <p className="text-xs text-muted-foreground">{t('inp.subtitle')}</p>
+          <h2 className="text-sm font-bold text-obsidian">{t('inp.title')}</h2>
+          <p className="text-xs text-slate-ink">{t('inp.subtitle')}</p>
         </div>
         <Button
           variant="ghost"
           size="icon-sm"
           onClick={onToggleCollapsed}
           aria-label={t('inp.collapse')}
-          className="hidden lg:inline-flex"
+          className="hidden text-slate-ink hover:bg-mist hover:text-obsidian lg:inline-flex"
         >
           <PanelLeftClose aria-hidden="true" />
         </Button>
@@ -193,20 +199,20 @@ export function InputPanel({
           <legend className="sr-only">{t('inp.sec.profile')}</legend>
           <SectionTitle step={1} title={t('inp.sec.profile')} />
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="product-name" className="text-xs text-muted-foreground">
+            <Label htmlFor="product-name" className="text-xs font-medium text-slate-ink">
               {t('inp.name')}
             </Label>
             <Input
               id="product-name"
               defaultValue={input.name}
               onChange={(e) => onChange({ name: e.target.value })}
-              className="h-8 bg-card"
+              className="h-8 border-hairline bg-surface text-obsidian shadow-elev-sm"
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs text-muted-foreground">{t('inp.category')}</Label>
+            <Label className="text-xs font-medium text-slate-ink">{t('inp.category')}</Label>
             <Select items={categoryItems} value={input.category} onValueChange={(v) => v && onChange({ category: v as Category })}>
-              <SelectTrigger aria-label={t('inp.category')} className="w-full bg-card">
+              <SelectTrigger aria-label={t('inp.category')} className="w-full border-hairline bg-surface text-obsidian shadow-elev-sm">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -219,7 +225,7 @@ export function InputPanel({
             </Select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs text-muted-foreground">{t('inp.frequency')}</span>
+            <span className="text-xs font-medium text-slate-ink">{t('inp.frequency')}</span>
             <Segmented
               label={t('inp.frequency')}
               value={input.purchaseFrequency}
@@ -232,7 +238,7 @@ export function InputPanel({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs text-muted-foreground">{t('inp.driver')}</span>
+            <span className="text-xs font-medium text-slate-ink">{t('inp.driver')}</span>
             <Segmented
               label={t('inp.driver')}
               value={input.valueDriver}
@@ -246,7 +252,7 @@ export function InputPanel({
           </div>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-3">
+        <fieldset className="flex flex-col gap-3 border-t border-hairline pt-5">
           <legend className="sr-only">{t('inp.sec.economics')}</legend>
           <SectionTitle step={2} title={t('inp.sec.economics')} />
           <div className="grid grid-cols-2 gap-3">
@@ -277,29 +283,34 @@ export function InputPanel({
           )}
         </fieldset>
 
-        <fieldset className="flex flex-col gap-3">
+        <fieldset className="flex flex-col gap-3 border-t border-hairline pt-5">
           <legend className="sr-only">{t('inp.sec.competitors')}</legend>
           <div className="flex items-center justify-between">
             <SectionTitle step={3} title={t('inp.sec.competitors')} />
-            <span className="text-xs text-muted-foreground tabular-nums">{input.competitors.length}/5</span>
+            <span className="num text-xs font-semibold text-slate-ink">{input.competitors.length}/5</span>
           </div>
-          <Button variant="outline" onClick={handleDiscover} disabled={discovering || running} className="h-9 w-full border-success/40 bg-success-soft text-success-strong hover:bg-success-soft/70">
+          <Button
+            variant="outline"
+            onClick={handleDiscover}
+            disabled={discovering || running}
+            className="h-9 w-full border-ai/35 bg-ai-soft font-semibold text-ai shadow-elev-sm transition-colors hover:border-ai/60 hover:bg-ai/15 hover:text-ai"
+          >
             {discovering ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Sparkles aria-hidden="true" />}
             {discovering ? t('inp.discovering') : t('inp.discover')}
           </Button>
           <ul className="flex flex-col gap-2" aria-busy={discovering}>
             {discovering
-              ? Array.from({ length: 4 }, (_, i) => <li key={i} className="h-8 animate-pulse rounded-lg bg-muted" />)
+              ? Array.from({ length: 4 }, (_, i) => <li key={i} className="h-8 animate-pulse rounded-lg bg-hairline/70" />)
               : input.competitors.map((c, i) => (
                   <li key={c.id} className="flex items-center gap-2">
                     <Input
                       aria-label={t('inp.competitorName', { n: i + 1 })}
                       defaultValue={c.name}
                       onChange={(e) => updateCompetitor(c.id, { name: e.target.value })}
-                      className="h-8 flex-1 bg-card"
+                      className="h-8 flex-1 border-hairline bg-surface text-obsidian shadow-elev-sm"
                     />
                     <div className="relative w-24">
-                      <span className="pointer-events-none absolute top-1/2 start-2 -translate-y-1/2 text-xs text-muted-foreground">
+                      <span className="pointer-events-none absolute top-1/2 start-2 -translate-y-1/2 text-xs font-medium text-slate-ink">
                         {symbol.trim()}
                       </span>
                       <Input
@@ -309,7 +320,7 @@ export function InputPanel({
                         step="0.01"
                         defaultValue={moneyVal(c.price)}
                         onChange={(e) => updateCompetitor(c.id, { price: fromDisplay(Number.parseFloat(e.target.value) || 0, currency) })}
-                        className={`h-8 bg-card tabular-nums ${symbol.trim().length > 1 ? 'ps-9' : 'ps-5'}`}
+                        className={`h-8 border-hairline bg-surface text-obsidian shadow-elev-sm tabular-nums ${symbol.trim().length > 1 ? 'ps-9' : 'ps-5'}`}
                       />
                     </div>
                     <Button
@@ -318,6 +329,7 @@ export function InputPanel({
                       aria-label={t('inp.remove', { name: c.name || t('inp.removeFallback') })}
                       disabled={input.competitors.length <= 3}
                       onClick={() => onChange({ competitors: input.competitors.filter((x) => x.id !== c.id) })}
+                      className="text-slate-ink hover:bg-surface hover:text-loss"
                     >
                       <Trash2 aria-hidden="true" />
                     </Button>
@@ -328,7 +340,7 @@ export function InputPanel({
             <Button
               variant="ghost"
               size="sm"
-              className="self-start text-muted-foreground"
+              className="self-start text-slate-ink hover:bg-surface hover:text-obsidian"
               onClick={() => onChange({ competitors: [...input.competitors, { id: `n${Date.now()}`, name: '', price: 0 }] })}
             >
               <Plus data-icon="inline-start" aria-hidden="true" />
@@ -338,8 +350,13 @@ export function InputPanel({
         </fieldset>
       </div>
 
-      <div className="border-t border-border p-4">
-        <Button size="lg" className="h-10 w-full" onClick={onRun} disabled={running || discovering}>
+      <div className="border-t border-hairline bg-surface/90 p-4 backdrop-blur-xs">
+        <Button
+          size="lg"
+          className="h-11 w-full bg-obsidian font-bold text-white shadow-elev-sm transition-colors hover:bg-obsidian-hover"
+          onClick={onRun}
+          disabled={running || discovering}
+        >
           {running ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Play aria-hidden="true" />}
           {running ? t('inp.running') : t('inp.run')}
         </Button>

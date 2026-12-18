@@ -4,26 +4,34 @@ import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, XAxis, YAxis } from 
 import { CheckCircle2, XCircle } from 'lucide-react'
 import { ChartContainer, ChartTooltip, type ChartConfig } from '@/components/ui/chart'
 import { toDisplay } from '@/lib/currency'
+import { localizeScenarioName } from '@/lib/i18n'
 import { useI18n } from '@/lib/i18n/provider'
 import type { AnalysisResult, Currency } from '@/lib/types'
 import { cn } from '@/lib/utils'
 import { Panel, PanelHeader } from './primitives'
 
 const config = {
-  profit: { label: 'Net Profit', color: 'var(--chart-1)' },
-  margin: { label: 'Net Margin', color: 'var(--chart-2)' },
+  profit: { label: 'Net Profit', color: 'var(--obsidian)' },
+  margin: { label: 'Net Margin', color: 'var(--ai)' },
 } satisfies ChartConfig
 
 export function StressTestChart({ result, currency }: { result: AnalysisResult; currency: Currency }) {
-  const { t, money, pct, roas, symbol } = useI18n()
+  const { lang, t, money, pct, roas, symbol } = useI18n()
   const sym = symbol(currency).trim()
-  const data = result.scenarios.map((s) => ({
-    name: s.name.replace(/ \(.*\)/, ''),
-    profit: toDisplay(s.netProfit, currency),
-    margin: s.netMargin * 100,
-    pass: s.pass,
-    scenario: s,
-  }))
+
+  const data = result.scenarios.map((s) => {
+    const localizedName = localizeScenarioName(lang, s.id, s.name)
+    return {
+      id: s.id,
+      name: localizedName.replace(/ \(.*\)/, ''),
+      fullName: localizedName,
+      profit: toDisplay(s.netProfit, currency),
+      margin: s.netMargin * 100,
+      pass: s.pass,
+      isBaseline: s.id === 'base',
+      scenario: s,
+    }
+  })
 
   return (
     <Panel className="flex flex-col">
@@ -31,48 +39,88 @@ export function StressTestChart({ result, currency }: { result: AnalysisResult; 
         title={t('stress.title')}
         description={t('stress.desc', { bundle: result.bundle.title })}
         action={
-          <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-ink">
             <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-sm bg-chart-1" aria-hidden="true" />
+              <span className="size-2.5 rounded-[2px] bg-obsidian" aria-hidden="true" />
               {t('stress.profit')}
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="size-2 rounded-sm bg-chart-2" aria-hidden="true" />
+              <span className="size-2.5 rounded-[2px] bg-margin" aria-hidden="true" />
+              {t('stress.pass')}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-[2px] bg-ai" aria-hidden="true" />
               {t('stress.margin')}
             </span>
           </div>
         }
       />
       <div className="flex flex-col gap-4 px-5 py-4">
-        <ChartContainer config={config} className="aspect-auto h-44 w-full" dir="ltr">
-          <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: 4 }} barGap={4}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
-            <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={11} />
-            <YAxis yAxisId="profit" tickLine={false} axisLine={false} width={44} fontSize={11} tickFormatter={(v: number) => `${sym}${Math.round(v)}`} />
-            <YAxis yAxisId="margin" orientation="right" tickLine={false} axisLine={false} width={36} fontSize={11} tickFormatter={(v: number) => `${Math.round(v)}%`} />
-            <ReferenceLine yAxisId="profit" y={0} stroke="var(--border)" />
+        <ChartContainer config={config} className="aspect-auto h-48 w-full" dir="ltr">
+          <BarChart data={data} margin={{ top: 10, right: 6, bottom: 0, left: 6 }} barGap={6}>
+            <CartesianGrid vertical={false} stroke="var(--hairline)" strokeDasharray="3 3" />
+            <XAxis
+              dataKey="name"
+              tickLine={false}
+              axisLine={false}
+              fontSize={11}
+              tick={{ fill: 'var(--slate-ink)' }}
+            />
+            <YAxis
+              yAxisId="profit"
+              tickLine={false}
+              axisLine={false}
+              width={48}
+              fontSize={11}
+              tick={{ fill: 'var(--slate-ink)' }}
+              tickFormatter={(v: number) => `${sym}${Math.round(v)}`}
+            />
+            <YAxis
+              yAxisId="margin"
+              orientation="right"
+              tickLine={false}
+              axisLine={false}
+              width={38}
+              fontSize={11}
+              tick={{ fill: 'var(--slate-ink)' }}
+              tickFormatter={(v: number) => `${Math.round(v)}%`}
+            />
+            <ReferenceLine yAxisId="profit" y={0} stroke="var(--loss)" strokeDasharray="4 4" strokeOpacity={0.75} />
             <ChartTooltip
-              cursor={{ fill: 'var(--muted)' }}
+              cursor={{ fill: 'var(--mist)' }}
               content={({ active, payload }) => {
                 const p = payload?.[0]?.payload as (typeof data)[number] | undefined
                 if (!active || !p) return null
                 return (
-                  <div className="flex flex-col gap-0.5 rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-md tabular-nums">
-                    <p className="font-medium text-foreground">{p.scenario.name}</p>
-                    <p className="text-muted-foreground">{t('stress.netProfit', { v: money(p.scenario.netProfit, currency) })}</p>
-                    <p className="text-muted-foreground">{t('stress.netMargin', { v: pct(p.scenario.netMargin) })}</p>
+                  <div className="flex flex-col gap-1 rounded-xl border border-hairline bg-obsidian px-3.5 py-2.5 text-xs text-white shadow-elev">
+                    <p className="font-bold text-white">{p.fullName}</p>
+                    <p className="text-white/85">
+                      {t('stress.netProfit', {
+                        v: money(p.scenario.netProfit, currency, { signed: true }),
+                      })}
+                    </p>
+                    <p className="text-margin-glow">
+                      {t('stress.netMargin', { v: pct(p.scenario.netMargin) })}
+                    </p>
                   </div>
                 )
               }}
             />
-            <Bar yAxisId="profit" dataKey="profit" radius={[4, 4, 0, 0]} maxBarSize={36}>
+            <Bar yAxisId="profit" dataKey="profit" radius={[5, 5, 0, 0]} maxBarSize={38}>
               {data.map((d) => (
-                <Cell key={d.name} fill={d.pass ? 'var(--color-profit)' : 'var(--danger)'} />
+                <Cell
+                  key={d.id}
+                  fill={!d.pass ? 'var(--loss)' : d.isBaseline ? 'var(--obsidian)' : 'var(--margin)'}
+                />
               ))}
             </Bar>
-            <Bar yAxisId="margin" dataKey="margin" radius={[4, 4, 0, 0]} maxBarSize={36}>
+            <Bar yAxisId="margin" dataKey="margin" radius={[5, 5, 0, 0]} maxBarSize={38}>
               {data.map((d) => (
-                <Cell key={d.name} fill={d.pass ? 'var(--color-margin)' : 'var(--danger)'} fillOpacity={d.pass ? 1 : 0.45} />
+                <Cell
+                  key={d.id}
+                  fill={d.pass ? 'var(--ai)' : 'var(--loss)'}
+                  fillOpacity={d.pass ? 0.9 : 0.45}
+                />
               ))}
             </Bar>
           </BarChart>
@@ -81,31 +129,44 @@ export function StressTestChart({ result, currency }: { result: AnalysisResult; 
         <table className="w-full text-xs">
           <caption className="sr-only">{t('stress.caption')}</caption>
           <thead>
-            <tr className="border-b border-border text-start text-muted-foreground">
-              <th scope="col" className="py-2 text-start font-medium">{t('stress.col.scenario')}</th>
-              <th scope="col" className="py-2 text-end font-medium">{t('stress.col.net')}</th>
-              <th scope="col" className="py-2 text-end font-medium">{t('stress.col.margin')}</th>
-              <th scope="col" className="py-2 text-end font-medium">{t('stress.col.roas')}</th>
-              <th scope="col" className="py-2 text-end font-medium">{t('stress.col.verdict')}</th>
+            <tr className="border-b border-hairline text-start text-slate-ink">
+              <th scope="col" className="py-2 text-start font-semibold">{t('stress.col.scenario')}</th>
+              <th scope="col" className="py-2 text-end font-semibold">{t('stress.col.net')}</th>
+              <th scope="col" className="py-2 text-end font-semibold">{t('stress.col.margin')}</th>
+              <th scope="col" className="py-2 text-end font-semibold">{t('stress.col.roas')}</th>
+              <th scope="col" className="py-2 text-end font-semibold">{t('stress.col.verdict')}</th>
             </tr>
           </thead>
           <tbody>
-            {result.scenarios.map((s) => (
-              <tr key={s.id} className="border-b border-border last:border-0">
-                <th scope="row" className="py-2 text-start font-medium text-foreground">{s.name}</th>
-                <td className={cn('py-2 text-end tabular-nums', s.netProfit < 0 ? 'text-danger-strong' : 'text-foreground')}>
-                  {money(s.netProfit, currency)}
-                </td>
-                <td className="py-2 text-end text-foreground tabular-nums">{pct(s.netMargin)}</td>
-                <td className="py-2 text-end text-foreground tabular-nums">{roas(s.breakEvenRoas)}</td>
-                <td className="py-2 text-end">
-                  <span className={cn('inline-flex items-center gap-1 font-semibold', s.pass ? 'text-success-strong' : 'text-danger-strong')}>
-                    {s.pass ? <CheckCircle2 className="size-3.5" aria-hidden="true" /> : <XCircle className="size-3.5" aria-hidden="true" />}
-                    {s.pass ? t('stress.pass') : t('stress.fail')}
-                  </span>
-                </td>
-              </tr>
-            ))}
+            {data.map((row) => {
+              const s = row.scenario
+              return (
+                <tr key={s.id} className="border-b border-hairline last:border-0">
+                  <th scope="row" className="py-2.5 text-start font-semibold text-obsidian">{row.fullName}</th>
+                  <td
+                    className={cn(
+                      'num py-2.5 text-end font-bold',
+                      s.netProfit < 0 ? 'text-loss' : 'text-obsidian',
+                    )}
+                  >
+                    {money(s.netProfit, currency, { signed: true })}
+                  </td>
+                  <td className="num py-2.5 text-end font-semibold text-obsidian">{pct(s.netMargin)}</td>
+                  <td className="num py-2.5 text-end font-medium text-slate-ink">{roas(s.breakEvenRoas)}</td>
+                  <td className="py-2.5 text-end">
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold',
+                        s.pass ? 'bg-margin-soft text-margin-ink' : 'bg-loss-soft text-loss',
+                      )}
+                    >
+                      {s.pass ? <CheckCircle2 className="size-3" aria-hidden="true" /> : <XCircle className="size-3" aria-hidden="true" />}
+                      {s.pass ? t('stress.pass') : t('stress.fail')}
+                    </span>
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>

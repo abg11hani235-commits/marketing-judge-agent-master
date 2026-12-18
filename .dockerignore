@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+.coverage
+**/__pycache__
+**/*.pyc
+**/.env
+**/.env.*
+!backend/.env.example
+frontend
+docs
+backend/tests
+backend/evals
+backend/ui
